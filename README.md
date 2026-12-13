@@ -1,40 +1,46 @@
 # AI Radar
 
-Domain-first AI tracker merging **ai-search.io** leaderboards, directory, and papers with **@theAIsearch** (`UCIgnGlGkVRhd4qNFcEwLL4A`) YouTube video links, ComfyUI/GGUF resources, and transcript verdicts.
+A domain-first AI intelligence tracker that combines **ai-search.io** leaderboards, directory listings, and papers with **@theAIsearch** YouTube video breakdowns, GitHub/Hugging Face links, ComfyUI/GGUF resources, and qualitative verdicts—hosted statically on **GitHub Pages** and refreshed automatically every week via **GitHub Actions**.
 
-Hosted **24/7 on GitHub Pages** and kept up to date automatically by **GitHub Actions** every week (even when your laptop is off).
+## Features
+
+- **Organized by Domain (Not Episode Lists):**
+  - Open-Source & Frontier LLMs, Agent Harnesses & Coding, Workflow & Automation, Image & ComfyUI, Video & Creative, World Models & Sim, Robotics & Physical AI, Bio/DNA & Wetware, Cybersecurity & Rev-Eng, Knowledge & Productivity, and Key Research (with Speech & 3D toggleable).
+- **Hardware & Deployment Filtering:**
+  - Filter by `Fits 4GB GPU` (`CPU-only` / `<= 4GB` VRAM), `Open Source`, `Commercial OK`, `ComfyUI`, `GGUF`, `Has Verdict`, `Where to Run` tiers, and `VRAM` class.
+- **Zero-Backend Personal Tracking:**
+  - Mark items (`Explore Next`, `Trying`, `Using`, `Skip`), pin favorites, add custom tools, and write notes—persisted in your browser's `localStorage` with 1-click **Obsidian `.md` export**.
+- **Weekly Cloud Sync (`GitHub Actions`):**
+  - Automatically pulls updates from `ai-search.io` and new `@theAIsearch` YouTube uploads, distills transcripts using the Gemini API (`google-genai`), and republishes `docs/data.json`—even when your computer is off.
 
 ---
 
-## 24/7 Cloud Hosting Setup (GitHub Pages + GitHub Actions)
+## Deploy Your Own Instance (Free on GitHub)
 
-1. **Create a new GitHub repository** (choose **Public** if you're on a free GitHub plan so GitHub Pages hosting is enabled).
-2. **Push this `ai-radar` folder to GitHub:**
-   ```powershell
-   cd "d:\Projects\openSource AI\ai-radar"
-   git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git
-   git push -u origin main
-   ```
-3. **Add your free Gemini API key for weekly video distillation:**
-   - Create a free API key at [Google AI Studio](https://aistudio.google.com/apikey).
-   - In your GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**
-   - Name: `GEMINI_API_KEY` · Value: `<your key>`
-   - **Security note:** GitHub encrypts repository secrets—your API key is never committed to files, never accessible from the public GitHub Pages site, and automatically masked (`***`) in workflow logs.
-4. **Enable GitHub Pages:**
-   - In your GitHub repo: **Settings → Pages**
+1. **Fork or clone** this repository to your GitHub account (must be **Public** to use free GitHub Pages).
+2. **Add a free Gemini API key** *(optional, enables automatic weekly video transcript distillation)*:
+   - Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
+   - Go to **Settings → Secrets and variables → Actions → New repository secret**.
+   - Name: `GEMINI_API_KEY` · Value: your API key.
+   - *(Repository secrets are encrypted by GitHub and never exposed on the public Pages site or in workflow logs.)*
+3. **Enable GitHub Pages:**
+   - Go to **Settings → Pages**.
    - Under **Build and deployment**, set **Source** to `Deploy from a branch`, **Branch** to `main`, and folder to `/docs`, then click **Save**.
-   - Your live site will be available at `https://<YOUR_USERNAME>.github.io/<YOUR_REPO>/`.
-5. **Run a manual sync anytime:**
-   - Go to **Actions → AI Radar Weekly Sync → Run workflow** (otherwise it runs automatically every **Monday at 8:00 PM IST**).
+   - Your dashboard will go live at `https://<your-username>.github.io/<your-repo>/`.
+4. **Run a manual sync anytime:**
+   - Open **Actions → AI Radar Weekly Sync → Run workflow** (scheduled runs also trigger automatically every Monday at 14:30 UTC / 8:00 PM IST).
 
 ---
 
-## Optional Offline Preview
+## Local Preview & Manual Sync
 
-If you ever want to preview `docs/` locally without Flask:
+```bash
+# Preview the static site locally
+python -m http.server 5050 --directory docs
 
-```powershell
-python -m http.server 5050 --directory "d:\Projects\openSource AI\ai-radar\docs"
+# (Optional) Install dependencies and run a manual sync locally
+pip install -r requirements.txt
+python sync/run_sync.py --mode weekly
+python sync/gemini_enrich.py   # requires GEMINI_API_KEY env var
+python sync/export_site.py
 ```
-
-Then open [http://127.0.0.1:5050](http://127.0.0.1:5050).
