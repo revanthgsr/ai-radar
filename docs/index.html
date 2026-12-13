@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Radar — Open-Source &amp; @theAIsearch Tracker</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <div class="brand-title">AI Radar</div>
+          <div class="brand-sub">ai-search.io + @theAIsearch</div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Workspace</div>
+        <button class="nav-btn active" data-view="items" data-domain="all">
+          <span>All Active Domains</span>
+          <span class="badge-count" id="count-all">0</span>
+        </button>
+        <button class="nav-btn" data-view="explore" data-domain="all">
+          <span>Explore Next Queue</span>
+          <span class="badge-count accent" id="count-explore">0</span>
+        </button>
+        <button class="nav-btn" data-view="diff">
+          <span>What Changed</span>
+          <span class="badge-count" id="count-diff">•</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Domains</div>
+        <div id="domain-nav"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <label class="toggle-row">
+          <input type="checkbox" id="toggle-archived" />
+          <span>Show Speech &amp; 3D</span>
+        </label>
+        <div id="archived-nav" class="archived-nav hidden"></div>
+        <div class="meta-footnote" id="last-sync-label">Last sync: —</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="view-title">All Active Domains</h1>
+          <div class="stats-pills" id="stats-pills"></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-theme" title="Toggle Dark/Light">Theme</button>
+          <button class="btn btn-ghost" id="btn-export-view">Export .md</button>
+          <button class="btn btn-secondary" id="btn-add-item">+ Add Tool</button>
+          <button class="btn btn-primary" id="btn-sync">Sync Latest</button>
+        </div>
+      </header>
+
+      <!-- Pending Transcript Banner -->
+      <div class="notice-banner hidden" id="pending-banner"></div>
+
+      <!-- Filter Bar (shown on items / explore views) -->
+      <section class="filter-bar" id="filter-bar">
+        <div class="search-wrap">
+          <input type="search" id="filter-q" placeholder="Search models, harnesses, verdicts, hardware notes..." />
+        </div>
+        <div class="chips-row">
+          <button class="chip" id="chip-4gb">Fits 4GB GPU</button>
+          <button class="chip" id="chip-open">Open Source</button>
+          <button class="chip" id="chip-commercial">Commercial OK</button>
+          <button class="chip" id="chip-comfy">ComfyUI</button>
+          <button class="chip" id="chip-gguf">GGUF</button>
+          <button class="chip" id="chip-verdict">Has Verdict</button>
+        </div>
+        <div class="selects-row">
+          <select id="filter-run-tier" title="Where to Run">
+            <option value="">Where to Run: Any</option>
+            <option value="Laptop / Cheap CPU VPS">Laptop / Cheap CPU VPS</option>
+            <option value="Free Cloud GPU / Free API">Free Cloud GPU / Free API</option>
+            <option value="Pay-Per-Use GPU / API">Pay-Per-Use GPU / API</option>
+            <option value="Paid Cloud / API">Paid Cloud / API</option>
+          </select>
+          <select id="filter-vram" title="VRAM Tier">
+            <option value="">VRAM: Any</option>
+            <option value="CPU-only">CPU-only</option>
+            <option value="<= 4GB">&lt;= 4GB (RTX 3050)</option>
+            <option value="<= 8GB">&lt;= 8GB</option>
+            <option value="12-16GB">12-16GB</option>
+            <option value="24GB+">24GB+</option>
+            <option value="Cloud-only">Cloud-only</option>
+          </select>
+          <select id="filter-status" title="Personal Status">
+            <option value="">Status: Any</option>
+            <option value="inbox">Inbox</option>
+            <option value="explore_next">Explore Next</option>
+            <option value="trying">Trying</option>
+            <option value="using">Using</option>
+            <option value="skipped">Skipped</option>
+          </select>
+          <select id="filter-sort" title="Sort Order">
+            <option value="updated">Sort: Newest / Updated</option>
+            <option value="score">Sort: Leaderboard Score</option>
+            <option value="rank">Sort: Rank</option>
+            <option value="name">Sort: Name (A-Z)</option>
+          </select>
+          <div class="view-switch">
+            <button class="view-btn active" id="view-table-btn" title="Comparison Table">Table</button>
+            <button class="view-btn" id="view-cards-btn" title="Card Grid">Cards</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Items Container -->
+      <section class="content-area" id="items-container"></section>
+
+      <!-- Diff Container -->
+      <section class="content-area hidden" id="diff-container"></section>
+    </main>
+  </div>
+
+  <!-- Slide-over Detail Drawer -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer hidden" id="detail-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" id="drawer-kicker"></div>
+        <h2 id="drawer-title"></h2>
+      </div>
+      <button class="btn-icon" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Add Custom Tool Modal -->
+  <div class="modal-backdrop hidden" id="add-modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Custom Tool / Model / Harness</h3>
+        <button class="btn-icon" id="add-modal-close">✕</button>
+      </div>
+      <form id="add-item-form" class="modal-form">
+        <div class="form-grid">
+          <label>Name *<input type="text" name="name" required placeholder="e.g. OpenCode" /></label>
+          <label>Creator<input type="text" name="creator" placeholder="e.g. SST / Community" /></label>
+          <label>Domain *
+            <select name="domain">
+              <option value="llm">Open-Source &amp; Frontier LLMs</option>
+              <option value="harnesses">Agent Harnesses &amp; Coding</option>
+              <option value="workflows">Workflow &amp; Automation</option>
+              <option value="image">Image &amp; ComfyUI</option>
+              <option value="video">Video &amp; Creative</option>
+              <option value="world_models">World Models &amp; Sim</option>
+              <option value="robotics">Robotics &amp; Physical AI</option>
+              <option value="bio">Bio, DNA &amp; Wetware</option>
+              <option value="cyber">Cybersecurity &amp; Rev-Eng</option>
+              <option value="knowledge">Knowledge &amp; Productivity</option>
+              <option value="research">Key Research</option>
+            </select>
+          </label>
+          <label>Sub-Category<input type="text" name="sub_category" placeholder="e.g. Terminal Agent" /></label>
+          <label>License<input type="text" name="license" placeholder="e.g. MIT / Apache-2.0" /></label>
+          <label>Commercial OK
+            <select name="commercial_ok">
+              <option value="Yes">Yes</option>
+              <option value="Check License">Check License</option>
+              <option value="No">No</option>
+              <option value="Paid/API">Paid/API</option>
+            </select>
+          </label>
+          <label>VRAM Tier
+            <select name="vram_tier">
+              <option value="CPU-only">CPU-only</option>
+              <option value="<= 4GB">&lt;= 4GB (RTX 3050)</option>
+              <option value="<= 8GB">&lt;= 8GB</option>
+              <option value="12-16GB">12-16GB</option>
+              <option value="24GB+">24GB+</option>
+              <option value="Cloud-only">Cloud-only</option>
+              <option value="Unknown">Unknown</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="user_status">
+              <option value="explore_next">Explore Next</option>
+              <option value="inbox">Inbox</option>
+              <option value="trying">Trying</option>
+              <option value="using">Using</option>
+            </select>
+          </label>
+        </div>
+        <label class="checkbox-inline"><input type="checkbox" name="is_open_source" checked /> Open Source / Open Weights</label>
+        <label>Official / GitHub URL<input type="url" name="github_url" placeholder="https://github.com/..." /></label>
+        <label>Summary / Notes<textarea name="summary" rows="3" placeholder="What it does and why it matters..."></textarea></label>
+        <label>Where to Run Notes<input type="text" name="where_to_run_notes" placeholder="e.g. Runs on laptop CPU + OpenRouter free API" /></label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="add-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Tool</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: AI Radar Weekly Sync
+
+on:
+  schedule:
+    # Every Monday at 20:00 IST (14:30 UTC)
+    - cron: "30 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Sync ai-search.io & @theAIsearch YouTube RSS
+        run: python sync/run_sync.py --mode weekly
+
+      - name: Distill new videos with Gemini API
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python sync/gemini_enrich.py
+
+      - name: Export static site to docs/
+        run: python sync/export_site.py
+
+      - name: Commit and push updated data & static site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ai_radar.db data/pending_enrichment.json docs/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: weekly AI Radar sync"
+            git push
+          fi

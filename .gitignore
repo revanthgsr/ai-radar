@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+exports/
+data/raw_videos/
+data/auto_enrichment.json
+data/enrichment_*.json
+data/initial_enrichment.json
+data/domain_expansion_enrichment.json
