@@ -2,8 +2,8 @@ name: AI Radar Weekly Sync
 
 on:
   schedule:
-    # Every Monday at 20:00 IST (14:30 UTC)
-    - cron: "30 14 * * 1"
+    # Every Monday at 20:13 IST (14:43 UTC)
+    - cron: "43 14 * * 1"
   workflow_dispatch:
 
 permissions:
